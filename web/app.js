@@ -112,7 +112,7 @@ function drawLive(flights) {
     aptMarker(f.dep_airport, layer); aptMarker(arr, layer);
     const icon = L.divIcon({html: planeSVG(p.hdg || 0), className: '', iconSize: [30, 30], iconAnchor: [15, 15]});
     L.marker([p.lat, p.lon], {icon, zIndexOffset: 1000}).addTo(layer)
-      .bindPopup(`<b>${esc(f.flight_no)}</b> ${esc(f.reg)}<br>${esc(f.dep || '?')} – ${esc(f.arr || f.planned_arr || '?')}<br>${esc(f.phase)}, ${fl(p.alt)}, ${p.gs} kt`);
+      .bindPopup(`<b>${esc(f.flight_no)}</b> ${esc(f.reg)}<br>${esc(f.dep || '?')} – ${esc(f.arr || f.planned_arr || '?')}<br>${esc(f.phase)}, ${fl(p.alt)}, ${p.gs} kt<br><a href="cabine/?vol=${f.id}" target="_blank" rel="noopener">Écran cabine</a>`);
     bounds.push([p.lat, p.lon]);
     if (firstFit) rpts.forEach(x => bounds.push(x));
     if (f.dep_airport?.lat != null) bounds.push([f.dep_airport.lat, f.dep_airport.lon]);
@@ -128,7 +128,7 @@ function liveBoard(flights) {
   tb.innerHTML = flights.map(f => {
     const p = f.position || {}, pr = f.prog;
     return `<tr data-live="${f.id}">
-      <td><span class="fno">${esc(f.flight_no)}</span><span class="sub">${esc(f.pilot || '')}</span></td>
+      <td><span class="fno">${esc(f.flight_no)}</span><span class="sub">${esc(f.pilot || '')}</span><a class="cabin" href="cabine/?vol=${f.id}" target="_blank" rel="noopener">Écran cabine</a></td>
       <td class="m">${esc(f.reg)}${f.sim ? `<span class="sub">${esc(f.sim)}</span>` : ''}</td>
       <td class="m">${esc(f.dep || '····')}</td>
       <td class="m">${esc(f.arr || f.planned_arr || '····')}${f.route?.alternate?.icao ? `<span class="sub">dég. ${esc(f.route.alternate.icao)}</span>` : ''}</td>
@@ -138,6 +138,7 @@ function liveBoard(flights) {
       <td class="m">${pr ? `${esc(pr.next.id)} <span class="sub">${fmt(Math.round(pr.toNext))} NM</span>` : '–'}</td>
       <td class="m r">${pr ? fmt(Math.round(pr.remaining)) + ' NM' : '–'}</td></tr>`;
   }).join('');
+  tb.querySelectorAll('a.cabin').forEach(a => a.onclick = e => e.stopPropagation());
   tb.querySelectorAll('tr[data-live]').forEach(tr => tr.onclick = () => {
     const f = flights.find(x => x.id == tr.dataset.live);
     if (f?.position) { map.setView([f.position.lat, f.position.lon], 8); map.getContainer().scrollIntoView({behavior: 'smooth', block: 'center'}); }
@@ -243,6 +244,7 @@ async function tick() {
     const t = new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
     $('#liveSub').textContent = fls.length ? `${fls.length} en vol · ${t}` : `aucun vol · ${t}`;
     $('#liveDot').classList.toggle('on', fls.length > 0);
+    const cab = $('#cabinLink'); cab.hidden = !fls.length; if (fls.length) cab.href = `cabine/?vol=${fls[0].id}`;
   } catch (e) {
     $('#liveSub').textContent = 'serveur injoignable';
     $('#liveDot').classList.remove('on');

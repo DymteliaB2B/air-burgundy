@@ -89,6 +89,11 @@ h2{margin:0;font:400 40px/1.05 var(--serif)}
 .board .empty td{color:var(--ink-3);padding:18px 0}
 .board .fno{font:500 14px var(--mono);color:var(--burg)}
 .board .sub{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+.board a.cabin{display:inline-block;margin-top:4px;font:500 12px var(--sans);color:var(--burg);text-decoration:none;border-bottom:1px solid var(--gold)}
+.board a.cabin:hover{color:var(--ink)}
+.cabin-btn{margin-left:10px;padding:4px 10px;font:500 12px var(--sans);color:var(--paper);background:var(--burg);text-decoration:none}
+.cabin-btn[hidden]{display:none}
+.cabin-btn:hover{background:var(--burg-2)}
 .fpm.g{color:var(--ok)}.fpm.m{color:var(--warn)}.fpm.b{color:var(--bad)}
 .st{font-size:13px;color:var(--ink-2)}
 .st.perdu,.st.interrompu{color:var(--bad)}

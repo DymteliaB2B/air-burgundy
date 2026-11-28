@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Écran cabine · AIR BURGUNDY</title>
+<meta name="description" content="L'écran de bord d'AIR BURGUNDY : carte en direct, informations du vol et anecdotes sur la Bourgogne.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f0809">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%234a0b1e'/%3E%3Cpath d='M16 9l7 7-7 7-7-7z' fill='%23c9a055'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="cabine.css?v=1">
+</head>
+<body>
+
+<header class="bar-top">
+  <a class="mark" href="../#direct" title="Retour au site"><span class="air">Air</span><i aria-hidden="true"></i><span class="bur">Burgundy</span></a>
+  <div class="flight">
+    <span class="fno" id="fno">–</span>
+    <span class="route" id="route">Recherche d'un vol en cours…</span>
+  </div>
+  <span class="phase" id="phase"></span>
+  <div class="clocks">
+    <div><span class="k" id="clkDepK">Heure de départ</span><span class="v" id="clkDep">–</span></div>
+    <div><span class="k" id="clkArrK">Heure à l'arrivée</span><span class="v" id="clkArr">–</span></div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div id="map"></div>
+  <div class="shade"></div>
+
+  <section class="scene" data-s="map" aria-label="Carte">
+    <div class="chip" id="near"></div>
+  </section>
+
+  <section class="scene" data-s="overview" aria-label="Vue d'ensemble">
+    <div class="journey">
+      <div class="end"><span class="code" id="jDep">–</span><span class="city" id="jDepCity"></span></div>
+      <div class="track"><div class="done" id="jDone"></div><div class="plane" id="jPlane" aria-hidden="true"></div></div>
+      <div class="end r"><span class="code" id="jArr">–</span><span class="city" id="jArrCity"></span></div>
+      <div class="foot"><span id="jElapsed"></span><span id="jPct"></span><span id="jLeft"></span></div>
+    </div>
+  </section>
+
+  <section class="scene" data-s="info" aria-label="Votre vol">
+    <div class="panel info">
+      <p class="kicker" id="infoKicker">Votre vol</p>
+      <h2 id="infoTitle">–</h2>
+      <p class="aircraft" id="infoAircraft"></p>
+      <dl class="grid" id="infoGrid"></dl>
+    </div>
+  </section>
+
+  <section class="scene" data-s="story" aria-label="La Bourgogne vue d'en haut">
+    <div class="panel story">
+      <p class="kicker"><i aria-hidden="true"></i>La Bourgogne vue d'en haut</p>
+      <h2 id="storyTitle"></h2>
+      <p class="text" id="storyText"></p>
+      <p class="count" id="storyCount"></p>
+    </div>
+  </section>
+
+  <nav class="scenes-nav" id="nav" aria-label="Pages de l'écran"></nav>
+
+  <div class="idle" id="idle" hidden>
+    <span class="mark big"><span class="air">Air</span><i aria-hidden="true"></i><span class="bur">Burgundy</span></span>
+    <h2>Aucun vol en cours</h2>
+    <p id="idleText">L'écran s'allumera dès qu'un avion de la compagnie décollera.</p>
+    <a href="../#direct">Retour au site</a>
+  </div>
+</main>
+
+<footer class="bar-data">
+  <div><span class="k">Altitude</span><span class="v" id="dAlt">–</span><span class="s" id="dAltS"></span></div>
+  <div><span class="k">Vitesse sol</span><span class="v" id="dGs">–</span><span class="s" id="dGsS"></span></div>
+  <div><span class="k">Température extérieure</span><span class="v" id="dTemp">–</span><span class="s">estimée</span></div>
+  <div><span class="k">Distance restante</span><span class="v" id="dRem">–</span><span class="s" id="dRemS"></span></div>
+  <div><span class="k">Temps restant</span><span class="v" id="dTime">–</span><span class="s" id="dTimeS"></span></div>
+  <div><span class="k">Arrivée estimée</span><span class="v" id="dEta">–</span><span class="s" id="dEtaS"></span></div>
+</footer>
+
+<div class="tools">
+  <a href="../#direct">Site</a>
+  <button type="button" id="fs">Plein écran</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../config.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="cabine.js?v=1"></script>
+</body>
+</html>

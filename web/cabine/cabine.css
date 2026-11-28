@@ -1,0 +1,146 @@
+/* AIR BURGUNDY - écran cabine (thème sombre fixe, comme un écran de bord) */
+:root{
+  --bg:#0f0809; --bg-2:#170d10; --panel:rgba(20,10,13,.86); --line:rgba(201,160,85,.28);
+  --pearl:#f5f2ec; --muted:#b9adaa; --dim:#857876; --gold:#c9a055; --burg:#4a0b1e; --burg-hi:#7a1a35;
+  --serif:"Instrument Serif", Georgia, serif;
+  --sans:"IBM Plex Sans", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--pearl);font:400 16px/1.45 var(--sans);overflow:hidden;
+  display:grid;grid-template-rows:auto 1fr auto;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* ---- wordmark ---- */
+.mark{display:inline-flex;align-items:center;gap:.45em;text-decoration:none;font:500 14px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--pearl)}
+.mark .air{font-weight:400}.mark .bur{font-weight:600}
+.mark i{width:.4em;height:.4em;background:var(--gold);transform:rotate(45deg)}
+.mark.big{font-size:20px}
+
+/* ---- barre du haut ---- */
+.bar-top{display:flex;align-items:center;gap:28px;padding:14px 28px;background:var(--bg-2);border-bottom:1px solid var(--line);min-width:0}
+.flight{display:flex;align-items:baseline;gap:16px;min-width:0;flex:1}
+.fno{font:500 18px var(--mono);color:var(--gold);letter-spacing:.04em}
+.route{font:400 26px/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phase{font:500 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--line);color:var(--gold);white-space:nowrap}
+.phase:empty{display:none}
+.clocks{display:flex;gap:26px}
+.clocks div{display:flex;flex-direction:column;align-items:flex-end}
+.k{font:500 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.clocks .v{font:500 20px var(--mono)}
+
+/* ---- scène ---- */
+.stage{position:relative;overflow:hidden;min-height:0}
+#map{position:absolute;inset:0;z-index:0;background:#0b1622}
+.ife-tiles{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.55)}
+.leaflet-container{font-family:var(--sans)}
+.leaflet-control-attribution{background:rgba(15,8,9,.7)!important;color:var(--dim)!important;font-size:10px}
+.leaflet-control-attribution a{color:var(--muted)!important}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(15,8,9,.92) 0%,rgba(15,8,9,.78) 42%,rgba(15,8,9,.2) 75%);opacity:0;transition:opacity .9s ease}
+.stage[data-scene="info"] .shade,.stage[data-scene="story"] .shade{opacity:1}
+
+.scene{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
+.scene.on{opacity:1}
+.scene.on > *{pointer-events:auto}
+
+/* étiquettes de la carte */
+.apt{font:500 12px var(--mono);color:var(--pearl);background:rgba(15,8,9,.82);border:1px solid var(--line);border-radius:0;box-shadow:none;padding:3px 7px}
+.apt::before{display:none}
+.apt b{color:var(--gold);font-weight:500;margin-right:6px}
+.plane-ic{filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+
+.chip{position:absolute;left:28px;top:24px;padding:12px 16px;background:var(--panel);border-left:2px solid var(--gold);max-width:min(440px,80%)}
+.chip:empty{display:none}
+.chip .k{display:block;margin-bottom:2px}
+.chip .v{font:400 26px/1.15 var(--serif)}
+.chip .s{display:block;font:400 13px var(--mono);color:var(--muted);margin-top:2px}
+
+/* vue d'ensemble : trajet */
+.journey{position:absolute;left:28px;right:28px;bottom:28px;padding:22px 26px 18px;background:var(--panel);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 26px}
+.end{display:flex;flex-direction:column}
+.end.r{align-items:flex-end;text-align:right}
+.code{font:500 24px var(--mono);color:var(--gold)}
+.city{font:400 22px/1.1 var(--serif)}
+.track{position:relative;height:2px;background:rgba(245,242,236,.22)}
+.track .done{position:absolute;left:0;top:0;bottom:0;background:var(--gold);width:0;transition:width 1s linear}
+.track .plane{position:absolute;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);left:0;transition:left 1s linear;
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath transform='rotate(90 32 32)' d='M32 3c2.4 0 3.6 3 3.6 6.4V24l21 12.6v5.2L35.6 35v13.4l6.4 5v4.4L32 55l-10 2.8v-4.4l6.4-5V35L7.4 41.8v-5.2l21-12.6V9.4C28.4 6 29.6 3 32 3z' fill='%23f5f2ec' stroke='%23c9a055' stroke-width='2.4'/%3E%3C/svg%3E")}
+.journey .foot{grid-column:1/-1;display:flex;justify-content:space-between;font:400 13px var(--mono);color:var(--muted);padding-top:6px}
+
+/* panneaux texte */
+.panel{position:absolute;left:clamp(24px,5vw,72px);top:50%;transform:translateY(-50%);width:min(620px,calc(100% - 48px))}
+.kicker{margin:0 0 14px;font:500 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px}
+.kicker i{width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+.panel h2{margin:0;font:400 clamp(34px,4.4vw,58px)/1.02 var(--serif);letter-spacing:-.005em}
+.story .text{margin:22px 0 0;font:400 clamp(17px,1.5vw,21px)/1.6 var(--sans);color:#e7ded6;max-width:34em}
+.story .count{margin:26px 0 0;font:400 12px var(--mono);color:var(--dim)}
+.info .aircraft{margin:10px 0 0;font:400 16px var(--sans);color:var(--muted)}
+.info .aircraft b{color:var(--pearl);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 30px;margin:30px 0 0;padding-top:24px;border-top:1px solid var(--line)}
+.grid div{min-width:0}
+.grid dt{font:500 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.grid dd{margin:4px 0 0;font:500 22px var(--mono);white-space:nowrap}
+.grid dd small{display:block;font:400 12px var(--mono);color:var(--muted);margin-top:2px}
+
+/* navigation des pages */
+.scenes-nav{position:absolute;right:28px;top:24px;display:flex;gap:6px;z-index:500}
+.scenes-nav button{appearance:none;border:0;background:rgba(15,8,9,.72);color:var(--muted);font:500 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;
+  padding:8px 12px 10px;cursor:pointer;position:relative;overflow:hidden}
+.scenes-nav button.on{color:var(--pearl)}
+.scenes-nav button span{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);width:0}
+.scenes-nav button.on span{animation:fill var(--dur,10s) linear forwards}
+@keyframes fill{to{width:100%}}
+
+/* aucun vol */
+.idle{position:absolute;inset:0;z-index:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;
+  background:radial-gradient(ellipse at center,rgba(74,11,30,.45),rgba(15,8,9,.96) 70%)}
+.idle[hidden]{display:none}
+.idle h2{margin:18px 0 0;font:400 clamp(40px,6vw,72px)/1 var(--serif)}
+.idle p{margin:0;color:var(--muted);max-width:30em}
+.idle a{margin-top:10px;font-size:14px;color:var(--gold)}
+
+/* ---- barre de données ---- */
+.bar-data{display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg-2);border-top:1px solid var(--line)}
+.bar-data div{padding:14px 22px 16px;border-left:1px solid rgba(201,160,85,.14);min-width:0}
+.bar-data div:first-child{border-left:0}
+.bar-data .v{display:block;font:500 clamp(20px,2.1vw,30px)/1.15 var(--mono);margin-top:4px;white-space:nowrap}
+.bar-data .s{display:block;font:400 12px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* outils */
+.tools{position:fixed;right:16px;bottom:calc(100px + 14px);display:flex;gap:6px;z-index:900;opacity:0;transition:opacity .3s}
+body:hover .tools,.tools:focus-within{opacity:1}
+.tools a,.tools button{appearance:none;border:1px solid var(--line);background:rgba(15,8,9,.85);color:var(--pearl);font:500 12px var(--sans);padding:7px 12px;text-decoration:none;cursor:pointer}
+
+/* ---- petits écrans ---- */
+@media (max-width:1000px){
+  .bar-top{flex-wrap:wrap;gap:10px 18px;padding:12px 16px}
+  .flight{flex-basis:100%;order:3;gap:12px}
+  .route{font-size:22px}
+  .clocks{margin-left:auto;gap:18px}.clocks .v{font-size:16px}
+  .bar-data{grid-template-columns:repeat(3,1fr)}
+  .bar-data div{padding:10px 14px 12px}
+  .bar-data div:nth-child(4){border-left:0}
+  .bar-data div:nth-child(n+4){border-top:1px solid rgba(201,160,85,.14)}
+  .grid{grid-template-columns:repeat(2,1fr);gap:16px 20px;margin-top:20px;padding-top:18px}
+  .grid dd{font-size:18px}
+  .scenes-nav{left:16px;right:16px;top:12px;justify-content:flex-end;flex-wrap:wrap}
+  .scenes-nav button{padding:6px 9px 8px;font-size:10px}
+  .chip{left:16px;top:56px}
+  .journey{left:12px;right:12px;bottom:12px;padding:16px;gap:6px 14px}
+  .code{font-size:18px}.city{font-size:16px}
+  .panel{left:16px;width:calc(100% - 32px);top:auto;bottom:16px;transform:none}
+  .stage[data-scene="info"] .shade,.stage[data-scene="story"] .shade{background:linear-gradient(0deg,rgba(15,8,9,.95) 0%,rgba(15,8,9,.85) 60%,rgba(15,8,9,.35) 100%)}
+  .tools{bottom:auto;top:10px;right:10px}
+}
+@media (max-width:520px){
+  .clocks div:first-child{display:none}
+  .panel h2{font-size:30px}
+  .story .text{font-size:15px;margin-top:14px}
+  .info .grid div:nth-child(n+7){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene,.shade,.track .done,.track .plane{transition:none}
+}
