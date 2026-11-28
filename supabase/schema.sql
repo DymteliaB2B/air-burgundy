@@ -252,3 +252,54 @@ do $$ declare fn text; begin
     execute format('grant execute on function public.%s to anon, authenticated', fn);
   end loop;
 end $$;
+
+-- ------------------------------------------------------------------ IFE (ife.airburgundyva.online)
+-- Lectures légères pour téléphone : liste des vols actifs sans trace, et un vol avec ses positions depuis p_since.
+create or replace function public.api_ife_flights() returns jsonb
+language plpgsql security definer set search_path = va, public as $$
+declare res jsonb;
+begin
+  perform va.expire();
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'id', f.id, 'flight_no', f.flight_no, 'reg', f.reg, 'dep', f.dep, 'arr', coalesce(f.arr, f.planned_arr),
+      'phase', f.phase, 'started', f.started, 'takeoff', f.takeoff,
+      'dep_airport', j -> 'dep_airport', 'arr_airport', j -> 'arr_airport', 'position', j -> 'position')
+    order by f.started), '[]'::jsonb)
+    into res
+    from va.flights f cross join lateral (select va.flight_json(f) as j) x
+   where f.status = 'actif' and f.last_update > va.now() - 180;
+  return jsonb_build_object('server_time', va.now(), 'flights', res);
+end $$;
+
+create or replace function public.api_ife_flight(p_flight_no text default null, p_id integer default null, p_since float8 default 0)
+returns jsonb
+language plpgsql security definer set search_path = va, public as $$
+declare f va.flights; j jsonb; live boolean;
+begin
+  perform va.expire();
+  if p_id is not null then
+    select * into f from va.flights where id = p_id;
+  else
+    select * into f from va.flights
+     where upper(flight_no) = upper(trim(p_flight_no)) and status = 'actif' and last_update > va.now() - 180
+     order by started desc limit 1;
+    if not found then
+      select * into f from va.flights
+       where upper(flight_no) = upper(trim(p_flight_no)) and status <> 'actif'
+         and coalesce(ended, last_update) > va.now() - 12 * 3600
+       order by started desc limit 1;
+    end if;
+  end if;
+  if f.id is null then return null; end if;
+  live := f.status = 'actif' and f.last_update > va.now() - 180;
+  j := va.flight_json(f) - 'pilot_id';
+  if coalesce(p_since, 0) > 0 then j := j - 'route'; end if;
+  return j || jsonb_build_object('live', live, 'server_time', va.now(), 'track',
+    (select coalesce(jsonb_agg(jsonb_build_array(p.t, p.lat, p.lon, p.alt) order by p.t), '[]'::jsonb)
+       from va.positions p where p.flight_id = f.id and p.t > coalesce(p_since, 0)));
+end $$;
+
+revoke all on function public.api_ife_flights() from public;
+revoke all on function public.api_ife_flight(text, integer, float8) from public;
+grant execute on function public.api_ife_flights() to anon, authenticated;
+grant execute on function public.api_ife_flight(text, integer, float8) to anon, authenticated;
