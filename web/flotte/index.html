@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La flotte · AIR BURGUNDY</title>
+<meta name="description" content="La flotte d'AIR BURGUNDY : Airbus A340-600, A321neo XLR et A319, chacun baptisé du nom d'une ville de Bourgogne.">
+<meta name="theme-color" content="#4a0b1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%234a0b1e'/%3E%3Cpath d='M16 9l7 7-7 7-7-7z' fill='%23c9a055'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=17">
+<link rel="stylesheet" href="flotte.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="../"><span class="air">Air</span><i aria-hidden="true"></i><span class="bur">Burgundy</span></a>
+    <nav>
+      <a href="../#direct">En direct</a>
+      <a href="./" aria-current="page">Flotte</a>
+      <a href="../#carnet">Carnet de vol</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="fl-hero wrap">
+    <p class="eyebrow fl-in" style="--d:0">La flotte · <span id="heroCount">–</span></p>
+    <h1 class="fl-in" style="--d:1">Une ville<br><em>sur chaque avion.</em></h1>
+    <p class="lede fl-in" style="--d:2">Chaque appareil d'AIR BURGUNDY porte le nom d'une ville de Bourgogne. Voici les avions de la compagnie, leur histoire et celle de la ville dont ils portent le nom.</p>
+    <nav class="fl-types fl-in" style="--d:3" id="typeNav" aria-label="Types d'avion"></nav>
+  </section>
+
+  <div id="fleet" class="fl-list"><p class="wrap fl-wait">Chargement de la flotte…</p></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="mark small"><span class="air">Air</span><i aria-hidden="true"></i><span class="bur">Burgundy</span></span>
+    <p>Compagnie virtuelle fictive pour la simulation de vol, sans lien avec une compagnie réelle.</p>
+  </div>
+</footer>
+
+<script src="../config.js?v=1"></script>
+<script src="fleet-data.js?v=1"></script>
+<script src="flotte.js?v=1"></script>
+</body>
+</html>

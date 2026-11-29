@@ -1,0 +1,69 @@
+/* AIR BURGUNDY : page flotte (s'appuie sur ../style.css) */
+.top nav a[aria-current]{color:var(--ink)}
+
+/* --- ouverture --- */
+.fl-hero{padding-top:84px;padding-bottom:30px}
+.fl-hero h1{max-width:12ch}
+.fl-hero .lede{margin-top:26px}
+.fl-types{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.fl-types a{display:inline-flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--rule);text-decoration:none;font-size:14px;color:var(--ink-2);transition:border-color .2s,color .2s}
+.fl-types a:hover{border-color:var(--gold);color:var(--ink)}
+.fl-types span{font:500 12px var(--mono);color:var(--gold)}
+.fl-wait{color:var(--ink-3);padding-top:40px}
+.fl-in{opacity:0;transform:translateY(18px);animation:flUp .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--d,0) * 120ms + 80ms)}
+@keyframes flUp{to{opacity:1;transform:none}}
+
+/* --- un type --- */
+.fl-type{padding-top:96px;scroll-margin-top:20px}
+.fl-type-head{display:grid;grid-template-columns:1fr 1fr;gap:6px 56px;align-items:end;padding-bottom:26px;border-bottom:1px solid var(--rule-strong)}
+.fl-type-head .eyebrow{grid-column:1/-1;margin:0 0 8px;color:var(--gold)}
+.fl-type-head h2{font-size:clamp(40px,5vw,64px);line-height:1}
+.fl-type-intro{margin:0;color:var(--ink-2);font-size:16.5px;max-width:34em}
+.fl-specs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0 40px;margin:22px 0 0}
+.fl-specs dt{font-size:12px;color:var(--ink-3)}
+.fl-specs dd{margin:2px 0 0;font:500 15px var(--mono)}
+
+/* --- un avion --- */
+.fl-plane{padding:56px 0 20px;border-bottom:1px solid var(--rule)}
+.fl-hangar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;justify-content:flex-start;overflow:hidden}
+.fl-plane.alt .fl-hangar{justify-content:flex-end}
+.fl-hangar img{display:block;height:auto;min-width:0}
+.fl-body{display:grid;grid-template-columns:1fr 1fr;gap:40px 56px;padding-top:24px;align-items:start}
+.fl-reg{display:inline-flex;align-items:center;gap:12px;font:500 15px var(--mono);color:var(--gold);letter-spacing:.04em}
+.fl-live{font:500 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--ok);display:inline-flex;align-items:center;gap:6px}
+.fl-live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);animation:flPulse 1.6s ease-in-out infinite}
+@keyframes flPulse{50%{opacity:.3}}
+.fl-id h3{margin:6px 0 0;font:400 clamp(38px,4.6vw,58px)/1 var(--serif)}
+.fl-meta{margin:10px 0 0;color:var(--ink-2);font-size:15px}
+.fl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 20px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--rule)}
+.fl-stats .wide{grid-column:1/-1}
+.fl-stats dt{font-size:12px;color:var(--ink-3)}
+.fl-stats dd{margin:2px 0 0;font:500 16px var(--mono)}
+.fl-story{position:relative;padding:4px 0 4px 26px}
+.fl-story::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold-soft);transform:scaleY(0);transform-origin:top;transition:transform 1.1s cubic-bezier(.2,.7,.2,1) .25s}
+.fl-story.in::before{transform:none}
+.fl-kick{margin:0 0 10px;display:flex;align-items:center;gap:10px;font:500 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.fl-kick i{width:7px;height:7px;background:var(--gold-soft);transform:rotate(45deg)}
+.fl-story h4{margin:0 0 10px;font:400 30px/1.1 var(--serif)}
+.fl-story p:last-child{margin:0;color:var(--ink-2);font-size:16px;line-height:1.65}
+
+/* --- apparitions --- */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 110ms)}
+.rv.in{opacity:1;transform:none}
+.rv-plane img{opacity:0;transform:translateX(14%);transition:opacity 1s ease,transform 1.6s cubic-bezier(.16,.8,.24,1)}
+.fl-plane.alt .rv-plane img{transform:translateX(-14%)}
+.rv-plane.in img{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .fl-type-head,.fl-body{grid-template-columns:1fr}
+  .fl-specs{grid-template-columns:repeat(2,auto);gap:12px 32px}
+  .fl-hero{padding-top:52px}
+  .fl-type{padding-top:64px}
+  .fl-plane{padding-top:40px}
+  .fl-hangar{padding:0 16px}
+  .fl-body{gap:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fl-in,.rv,.rv-plane img{animation:none;opacity:1;transform:none;transition:none}
+  .fl-story::before{transform:none;transition:none}
+}
