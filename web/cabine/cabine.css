@@ -85,6 +85,32 @@ a{color:inherit}
 .grid dd{margin:4px 0 0;font:500 22px var(--mono);white-space:nowrap}
 .grid dd small{display:block;font:400 12px var(--mono);color:var(--muted);margin-top:2px}
 
+/* pilote */
+.crew{display:flex;align-items:center;gap:14px;margin:22px 0 0;padding:10px 16px 10px 10px;background:rgba(245,242,236,.04);border:1px solid var(--line);
+  color:var(--pearl);text-align:left;cursor:pointer;font:inherit}
+.crew[hidden]{display:none}
+.crew:hover{background:rgba(201,160,85,.1)}
+.crew-ph,.p-photo{flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--burg);color:var(--gold);font:500 15px var(--mono)}
+.crew-ph{width:46px;height:46px;border:1px solid var(--line)}
+.crew-ph img,.p-photo img{width:100%;height:100%;object-fit:cover}
+.crew-txt .k{display:block;font:500 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.crew-name{display:block;font:400 26px/1.1 var(--serif)}
+.crew-more{margin-left:18px;font:500 12px var(--sans);color:var(--gold)}
+.pilot{position:absolute;inset:0;z-index:650;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,4,5,.72)}
+.pilot[hidden]{display:none}
+.pilot-card{position:relative;display:flex;gap:30px;width:min(820px,100%);max-height:100%;overflow-y:auto;padding:34px 36px;background:var(--bg-2);border-top:1px solid var(--gold)}
+.pilot-x{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;background:transparent;color:var(--muted);font-size:28px;cursor:pointer}
+.p-photo{width:160px;height:160px;border:1px solid var(--gold);font-size:40px}
+.p-body{min-width:0;flex:1}
+.p-body h2{margin:0;font:400 clamp(36px,4vw,52px)/1 var(--serif)}
+.p-meta{margin:8px 0 0;font:400 13px var(--mono);color:var(--muted)}
+.p-stats{display:flex;gap:36px;margin:22px 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.p-stats dt{font:500 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.p-stats dd{margin:4px 0 0;font:500 24px var(--mono)}
+.p-bio p{margin:0 0 12px;font:400 17px/1.62 var(--sans);color:#e7ded6}
+.p-bio .muted{color:var(--dim)}
+@media (max-width:640px){.pilot-card{flex-direction:column;gap:18px;padding:26px 22px}.p-photo{width:110px;height:110px}.crew-more{display:none}}
+
 /* navigation des pages */
 .scenes-nav{position:absolute;right:28px;top:24px;display:flex;gap:6px;z-index:500}
 .scenes-nav button{appearance:none;border:0;background:rgba(15,8,9,.72);color:var(--muted);font:500 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;

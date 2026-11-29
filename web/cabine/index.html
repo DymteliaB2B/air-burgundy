@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="cabine.css?v=1">
+<link rel="stylesheet" href="cabine.css?v=2">
 </head>
 <body>
 
@@ -50,6 +50,11 @@
       <p class="kicker" id="infoKicker">Votre vol</p>
       <h2 id="infoTitle">–</h2>
       <p class="aircraft" id="infoAircraft"></p>
+      <button type="button" class="crew" id="crew" hidden>
+        <span class="crew-ph" id="crewPh"></span>
+        <span class="crew-txt"><span class="k">Vol opéré par</span><span class="crew-name" id="crewName"></span></span>
+        <span class="crew-more">Biographie ›</span>
+      </button>
       <dl class="grid" id="infoGrid"></dl>
     </div>
   </section>
@@ -64,6 +69,20 @@
   </section>
 
   <nav class="scenes-nav" id="nav" aria-label="Pages de l'écran"></nav>
+
+  <div class="pilot" id="pilot" hidden>
+    <div class="pilot-card" role="dialog" aria-modal="true" aria-labelledby="pName">
+      <button type="button" class="pilot-x" id="pilotX" aria-label="Fermer">×</button>
+      <span class="p-photo" id="pPhoto"></span>
+      <div class="p-body">
+        <p class="kicker"><i aria-hidden="true"></i>Votre commandant de bord</p>
+        <h2 id="pName"></h2>
+        <p class="p-meta" id="pMeta"></p>
+        <dl class="p-stats" id="pStats"></dl>
+        <div class="p-bio" id="pBio"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="idle" id="idle" hidden>
     <span class="mark big"><span class="air">Air</span><i aria-hidden="true"></i><span class="bur">Burgundy</span></span>
@@ -90,6 +109,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="../config.js?v=1"></script>
 <script src="data.js?v=1"></script>
-<script src="cabine.js?v=1"></script>
+<script src="cabine.js?v=2"></script>
 </body>
 </html>

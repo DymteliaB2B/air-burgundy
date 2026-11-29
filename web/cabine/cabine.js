@@ -235,6 +235,7 @@ function render() {
   setText('infoKicker', post ? 'Bienvenue' : pre ? 'Préparation au départ' : 'Votre vol');
   setText('infoTitle', post ? `Bienvenue à ${arrCity || 'destination'}` : `${depCity || F.dep} – ${arrCity || F.planned_arr || '?'}`);
   $('#infoAircraft').innerHTML = `<b>${esc(F.reg)}</b>${a.name ? ` « ${esc(a.name)} »` : ''}${a.type ? ` · Airbus ${esc(a.type)}` : ''}${a.engines ? ` · ${esc(a.engines)}` : ''}`;
+  if (pilotFor !== F.id) loadPilot(F.id);
   const flownNm = F.distance_nm || (totalNm && remNm != null ? totalNm - remNm : null);
   const cells = [
     ['Décollage', F.takeoff ? clock(new Date(F.takeoff * 1000), depTz) : '–', F.takeoff ? `heure de ${depCity || 'départ'}` : 'pas encore'],
@@ -249,6 +250,44 @@ function render() {
   ];
   $('#infoGrid').innerHTML = cells.map(([k, v, s]) => `<div><dt>${k}</dt><dd>${esc(v)}${s ? `<small>${esc(s)}</small>` : ''}</dd></div>`).join('');
 }
+
+/* ---------- pilote (fiche publique api_pilot_card, bio modifiable dans Supabase) ---------- */
+let pilotFor = null, pilot = null;
+const initials = n => String(n || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const photoHtml = (p, alt) => p.photo ? `<img src="${esc(p.photo)}" alt="${esc(alt)}" onerror="this.replaceWith(document.createTextNode('${esc(initials(p.name))}'))">` : esc(initials(p.name));
+async function loadPilot(id) {
+  pilotFor = id; pilot = null;
+  if (SB) try {
+    pilot = await fetch(`${CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/api_pilot_card`, {
+      method: 'POST', cache: 'no-store',
+      headers: {apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${CFG.supabaseAnonKey}`, 'Content-Type': 'application/json'},
+      body: JSON.stringify({p_flight_id: id})
+    }).then(r => r.ok ? r.json() : null);
+  } catch {}
+  const name = pilot?.name || F?.pilot;
+  if (!pilot && name) pilot = {name};
+  $('#crew').hidden = !name;
+  if (!name) return;
+  $('#crewPh').innerHTML = photoHtml(pilot, '');
+  $('#crewName').textContent = `Cdt ${name}`;
+}
+function openPilot() {
+  const p = pilot; if (!p) return;
+  clearTimeout(scTimer);                          // la page reste affichée tant que la fiche est ouverte
+  $('#pPhoto').innerHTML = photoHtml(p, `Photo de ${p.name}`);
+  $('#pName').textContent = p.name;
+  $('#pMeta').textContent = [p.callsign, p.home_base ? `basé à ${p.home_base}` : '', p.since ? `pilote depuis ${p.since}` : ''].filter(Boolean).join(' · ');
+  $('#pStats').innerHTML = p.flights != null ? `<div><dt>Vols effectués</dt><dd>${nf(p.flights)}</dd></div><div><dt>Heures de vol</dt><dd>${nf(p.hours, p.hours % 1 ? 1 : 0)}</dd></div>` : '';
+  $('#pStats').hidden = p.flights == null;
+  $('#pBio').innerHTML = p.bio ? p.bio.split(/\n\s*\n/).map(t => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('')
+    : '<p class="muted">Ce pilote n\'a pas encore rédigé sa biographie.</p>';
+  $('#pilot').hidden = false;
+}
+function closePilot() { if ($('#pilot').hidden) return; $('#pilot').hidden = true; show(sc); }
+$('#crew').onclick = openPilot;
+$('#pilotX').onclick = closePilot;
+$('#pilot').onclick = e => { if (e.target.id === 'pilot') closePilot(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePilot(); });
 
 function drawMap() {
   const p = F.position;

@@ -303,3 +303,35 @@ revoke all on function public.api_ife_flights() from public;
 revoke all on function public.api_ife_flight(text, integer, float8) from public;
 grant execute on function public.api_ife_flights() to anon, authenticated;
 grant execute on function public.api_ife_flight(text, integer, float8) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Fiche pilote publique (IFE « À bord » et écran cabine) : bio et photo
+-- modifiables uniquement depuis Supabase (va.pilots.bio, va.pilots.photo_url).
+-- photo_url : nom de fichier dans le bucket public « pilotes » ou URL complète.
+-- ---------------------------------------------------------------------------
+alter table va.pilots add column if not exists bio text, add column if not exists photo_url text;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('pilotes', 'pilotes', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+
+create or replace function public.api_pilot_card(p_flight_id bigint)
+returns jsonb language plpgsql stable security definer set search_path to 'va', 'public' as $$
+declare f va.flights; p va.pilots; photo text;
+begin
+  select * into f from va.flights where id = p_flight_id;
+  if f.id is null then return null; end if;
+  if f.pilot_id is not null then select * into p from va.pilots where id = f.pilot_id; end if;
+  photo := p.photo_url;
+  if photo is not null and photo !~ '^https?://' then
+    photo := 'https://rtiqpvhjdkuqwzrntarm.supabase.co/storage/v1/object/public/pilotes/' || ltrim(photo, '/');
+  end if;
+  return jsonb_build_object(
+    'name', coalesce(p.name, f.pilot), 'callsign', p.callsign, 'home_base', p.home_base,
+    'since', extract(year from p.created_at)::int, 'bio', p.bio, 'photo', photo,
+    'flights', (select count(*) from va.flights x where p.id is not null and x.pilot_id = p.id and x.status <> 'actif'),
+    'hours', (select round((coalesce(sum(x.block_on - x.block_off), 0) / 3600.0)::numeric, 1)
+                from va.flights x where p.id is not null and x.pilot_id = p.id and x.block_on is not null and x.block_off is not null));
+end $$;
+revoke all on function public.api_pilot_card(bigint) from public;
+grant execute on function public.api_pilot_card(bigint) to anon, authenticated;
