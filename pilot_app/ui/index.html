@@ -54,6 +54,7 @@
         </div>
         <div class="actions">
           <button class="btn" id="ofpBtn">Charger mon OFP SimBrief</button>
+          <button class="btn" id="ofpNewBtn">Créer un plan</button>
           <button class="btn" id="ofpClearBtn" hidden>Retirer l'OFP</button>
         </div>
         <div class="fields">
@@ -91,15 +92,28 @@
   <!-- ---------- VOL DU JOUR ---------- -->
   <main id="tab-jour" class="tab" hidden>
     <section class="panel" id="jourEmpty">
-      <header class="ph"><h2>Vol du jour</h2></header>
-      <p class="muted">Aucun OFP chargé. Génère ton plan de vol sur SimBrief, puis charge-le ici.</p>
-      <button class="btn primary" id="jourLoadBtn">Charger mon OFP SimBrief</button>
+      <header class="ph"><h2>Nouveau plan de vol</h2><button class="btn small" id="sbCloseBtn" hidden>Fermer</button></header>
+      <p class="muted">Renseigne ton vol : SimBrief s'ouvre dans ton navigateur avec tout pré-rempli, il ne reste qu'à cliquer « Generate Flight ». Le plan revient ensuite tout seul ici.</p>
+      <form id="sbForm" class="sb-grid" autocomplete="off">
+        <label>Numéro de vol<span class="sb-fno"><b>BRG</b><input id="sbNum" class="mono" inputmode="numeric" maxlength="4" placeholder="1020" required></span></label>
+        <label class="wide">Avion<select id="sbReg" required></select></label>
+        <label>Départ (OACI)<input id="sbOrig" class="mono" maxlength="4" placeholder="LFSD" required></label>
+        <label>Arrivée (OACI)<input id="sbDest" class="mono" maxlength="4" placeholder="LFLL" required></label>
+        <label><span>Dégagement <small>· facultatif</small></span><input id="sbAltn" class="mono" maxlength="4" placeholder="auto"></label>
+        <label><span>Départ prévu (UTC) <small>· facultatif</small></span><input id="sbTime" class="mono" type="time"></label>
+        <label><span>Passagers <small>· facultatif</small></span><input id="sbPax" class="mono" type="number" min="0" max="500" placeholder="auto"></label>
+      </form>
+      <div class="actions">
+        <button class="btn primary" id="sbGoBtn">Créer sur SimBrief</button>
+        <button class="btn" id="jourLoadBtn">J'ai déjà un plan : charger mon OFP</button>
+      </div>
+      <p class="msg" id="sbMsg"></p>
     </section>
     <div id="jour" hidden>
       <section class="panel">
         <header class="ph jour-head">
           <div><h2 id="jTitle"></h2><p class="muted" id="jSub"></p></div>
-          <div class="actions"><button class="btn" id="jPdfBtn">Ouvrir le PDF SimBrief</button><button class="btn" id="jClearBtn">Retirer l'OFP</button></div>
+          <div class="actions"><button class="btn" id="jNewBtn">Nouveau plan</button><button class="btn" id="jPdfBtn">Ouvrir le PDF SimBrief</button><button class="btn" id="jClearBtn">Retirer l'OFP</button></div>
         </header>
         <div class="jour-grid">
           <div class="card"><h3>Horaires <small>UTC</small></h3><dl id="jTimes"></dl></div>

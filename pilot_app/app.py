@@ -13,7 +13,7 @@ from acars import Airports
 from backend import Session, ApiError, friendly, load_settings, save_settings
 from core import Engine
 
-VERSION = '1.2.0'
+VERSION = '1.3.0'
 
 
 class Api:
@@ -75,6 +75,30 @@ class Api:
             if not simbrief_id:
                 return {'ok': False, 'error': 'Renseigne ton ID SimBrief dans ton profil.'}
             return self._ok(ofp=simbrief.fetch(simbrief_id, full=True))
+        except Exception as e:
+            return self._err(e)
+
+    def simbrief_new(self, p):
+        """ouvre la page de création SimBrief pré-remplie dans le navigateur ; renvoie l'heure d'ouverture."""
+        import time, webbrowser
+        try:
+            url = simbrief.dispatch_url(p or {})
+        except ValueError as e:
+            return {'ok': False, 'error': str(e)}
+        webbrowser.open(url)
+        return self._ok(since=time.time())
+
+    def poll_ofp(self, simbrief_id, since, orig, dest):
+        """attend le plan créé sur SimBrief : prêt dès que le dernier OFP est plus récent que l'ouverture et sur la bonne paire."""
+        try:
+            if not simbrief_id:
+                return {'ok': False, 'error': 'Renseigne ton ID SimBrief dans ton profil.'}
+            r = simbrief.fetch(simbrief_id)
+            fresh = (r.get('generated') or 0) >= float(since) - 30
+            same = (r.get('origin') or {}).get('icao') == orig and (r.get('destination') or {}).get('icao') == dest
+            if not (fresh and same):
+                return self._ok(ready=False)
+            return self._ok(ready=True, ofp=simbrief.fetch(simbrief_id, full=True))
         except Exception as e:
             return self._err(e)
 

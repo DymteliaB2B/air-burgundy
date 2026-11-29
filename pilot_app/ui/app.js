@@ -6,7 +6,7 @@ const fl = a => a == null ? '–' : (a >= 10000 ? 'FL' + String(Math.round(a / 1
 const hm = m => m == null ? '–' : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 const dt = t => t ? new Date(t * 1000).toLocaleString('fr-FR', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '–';
 const fpmClass = f => f == null ? '' : (f >= -250 ? 'g' : f >= -450 ? 'm' : 'b');
-let api, ME = null, OFP = null, OFPX = null, ROUTE = null, RUNNING = false, email = '';
+let api, ME = null, OFP = null, OFPX = null, ROUTE = null, RUNNING = false, email = '', NEWPLAN = false, SBWAIT = null;
 
 window.addEventListener('pywebviewready', boot);
 async function boot() {
@@ -61,6 +61,10 @@ function renderMe() {
   sel.innerHTML = '<option value="">Auto (d\'après la livrée)</option>' +
     ME.fleet.map(a => `<option value="${esc(a.reg)}">${esc(a.reg)} · ${esc(a.name)} (${esc(a.type)})</option>`).join('');
   sel.value = cur;
+  const sb = $('#sbReg'), sbCur = sb.value;
+  sb.innerHTML = ME.fleet.map(a => `<option value="${esc(a.reg)}">${esc(a.reg)} · ${esc(a.name)} (${esc(a.type)})</option>`).join('');
+  if (sbCur) sb.value = sbCur;
+  if (!$('#sbOrig').value) { $('#sbOrig').value = sbAircraft()?.location || p.home_base || ''; $('#sbOrig').dataset.auto = '1'; }
   renderLog();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
@@ -105,12 +109,13 @@ $('#siteBtn').onclick = () => api.open_site();
 
 /* ================= préparation & ACARS ================= */
 async function loadOfp() {
+  sbStop();
   ['#ofpBtn', '#jourLoadBtn'].forEach(b => $(b).disabled = true);
   $('#ofpBox').innerHTML = '<p class="muted">Chargement de l\'OFP…</p>';
   const r = await api.load_ofp(ME.profile.simbrief_id);
   ['#ofpBtn', '#jourLoadBtn'].forEach(b => $(b).disabled = RUNNING);
-  if (!r.ok) { $('#ofpBox').innerHTML = `<p class="error">${esc(r.error)}</p>`; return; }
-  setOfp(r.ofp);
+  if (!r.ok) { $('#ofpBox').innerHTML = `<p class="error">${esc(r.error)}</p>`; $('#sbMsg').textContent = r.error; return; }
+  NEWPLAN = false; setOfp(r.ofp);
 }
 function setOfp(full) {
   const {details, ...summary} = full || {};
@@ -133,6 +138,53 @@ function setOfp(full) {
 $('#ofpBtn').onclick = loadOfp;
 $('#jourLoadBtn').onclick = loadOfp;
 $('#ofpClearBtn').onclick = () => setOfp(null);
+$('#ofpNewBtn').onclick = () => { NEWPLAN = true; renderJour(); document.querySelector('#tabs [data-tab="jour"]').click(); $('#sbNum').focus(); };
+$('#jNewBtn').onclick = () => { if (RUNNING) return alert('Impossible pendant un vol en cours.'); NEWPLAN = true; renderJour(); $('#tab-jour').scrollTop = 0; $('#sbNum').focus(); };
+$('#sbCloseBtn').onclick = () => { NEWPLAN = false; sbStop(); $('#sbMsg').textContent = ''; renderJour(); };
+
+/* ================= nouveau plan de vol : page SimBrief pré-remplie, puis retour automatique de l'OFP ================= */
+const sbAircraft = () => (ME?.fleet || []).find(a => a.reg === $('#sbReg').value);
+$('#sbReg').onchange = () => {
+  const a = sbAircraft();
+  if (a?.location && (!$('#sbOrig').value || $('#sbOrig').dataset.auto)) { $('#sbOrig').value = a.location; $('#sbOrig').dataset.auto = '1'; }
+};
+$('#sbOrig').oninput = () => delete $('#sbOrig').dataset.auto;
+['#sbOrig', '#sbDest', '#sbAltn'].forEach(s => $(s).addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); }));
+$('#sbNum').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+$('#sbForm').onsubmit = ev => { ev.preventDefault(); $('#sbGoBtn').click(); };
+function sbStop() { if (SBWAIT) clearTimeout(SBWAIT.timer); SBWAIT = null; $('#sbMsg').classList.remove('wait'); $('#sbGoBtn').disabled = RUNNING; }
+$('#sbGoBtn').onclick = async () => {
+  const a = sbAircraft(), [h, m] = ($('#sbTime').value || '').split(':');
+  const p = {fltnum: $('#sbNum').value, orig: $('#sbOrig').value, dest: $('#sbDest').value, altn: $('#sbAltn').value,
+             type: a?.type, reg: a?.reg, deph: h ?? '', depm: m ?? '', pax: $('#sbPax').value, cpt: ME.profile.name};
+  sbStop();
+  const r = await api.simbrief_new(p);
+  if (!r.ok) { $('#sbMsg').textContent = r.error; return; }
+  if (!ME.profile.simbrief_id) {
+    $('#sbMsg').textContent = "SimBrief est ouvert. Renseigne ton ID SimBrief dans ton profil pour que le plan revienne tout seul ici.";
+    return;
+  }
+  SBWAIT = {since: r.since, orig: p.orig.toUpperCase(), dest: p.dest.toUpperCase(), reg: p.reg, until: Date.now() + 20 * 60e3};
+  $('#sbGoBtn').disabled = true; $('#sbMsg').classList.add('wait');
+  $('#sbMsg').textContent = `SimBrief est ouvert dans ton navigateur. Clique « Generate Flight » : j'attends ton plan BRG${p.fltnum} ${SBWAIT.orig} → ${SBWAIT.dest}…`;
+  sbPoll();
+};
+async function sbPoll() {
+  const w = SBWAIT; if (!w) return;
+  if (Date.now() > w.until) { sbStop(); $('#sbMsg').textContent = "Toujours rien après 20 minutes. Si ton plan est prêt, clique « J'ai déjà un plan : charger mon OFP »."; return; }
+  const r = await api.poll_ofp(ME.profile.simbrief_id, w.since, w.orig, w.dest);
+  if (SBWAIT !== w) return;                                  // annulé entre-temps
+  if (r.ok && r.ready) {
+    sbStop(); NEWPLAN = false;
+    if (w.reg) $('#fReg').value = w.reg;
+    setOfp(r.ofp);
+    $('#ofpBox').insertAdjacentHTML('afterbegin', '<p class="msg">Plan reçu de SimBrief.</p>');
+    $('#sbMsg').textContent = '';
+    return;
+  }
+  if (!r.ok) $('#sbMsg').textContent = `${r.error}. Nouvel essai dans un instant…`;
+  w.timer = setTimeout(sbPoll, 8000);
+}
 $('#jClearBtn').onclick = () => { if (RUNNING) return alert('Impossible pendant un vol en cours.'); setOfp(null); };
 $('#jPdfBtn').onclick = () => OFPX?.pdf_url && api.open_pdf(OFPX.pdf_url);
 $('#jToggle').onclick = () => {
@@ -167,7 +219,7 @@ const kg = v => v == null ? '–' : fmt(Math.round(v));
 const dl = rows => rows.filter(r => r).map(([k, v, hl]) => `<dt>${esc(k)}</dt><dd${hl ? ' class="hl"' : ''}>${esc(v)}</dd>`).join('');
 function renderJour() {
   const x = OFPX, o = OFP;
-  $('#jourEmpty').hidden = !!x; $('#jour').hidden = !x;
+  $('#jourEmpty').hidden = !!x && !NEWPLAN; $('#jour').hidden = !x; $('#sbCloseBtn').hidden = !x;
   if (!x) return;
   const t = x.times, f = x.fuel, w = x.weights, g = x.general, u = x.units === 'lbs' ? 'lb' : 'kg';
   $('#jTitle').textContent = `${o.flight_no || ''} · ${o.origin?.icao} → ${o.destination?.icao}`;
@@ -219,7 +271,7 @@ $('#stopBtn').onclick = async () => {
 };
 function setRunning(on) {
   RUNNING = on; $('#startBtn').hidden = on; $('#stopBtn').hidden = !on; $('#stopBtn').disabled = false;
-  ['#fNo', '#fArr', '#fReg', '#ofpBtn', '#ofpClearBtn', '#jourLoadBtn', '#jClearBtn'].forEach(s => $(s).disabled = on);
+  ['#fNo', '#fArr', '#fReg', '#ofpBtn', '#ofpClearBtn', '#ofpNewBtn', '#jourLoadBtn', '#jClearBtn', '#jNewBtn', '#sbGoBtn'].forEach(s => $(s).disabled = on);
 }
 function clearLive() {
   ['#gPhase', '#gAlt', '#gGs', '#gVs', '#gHdg', '#gFuel', '#gNext', '#gRem'].forEach(s => $(s).textContent = '—');
@@ -328,7 +380,8 @@ if (location.search.includes('demo')) setTimeout(() => {
   const me = {profile: {email: 'pilote@exemple.fr', name: 'Pilote Démo', callsign: 'BRG12', simbrief_id: 'demo', home_base: 'LFSD', role: 'pilote'},
     stats: {flights: 3, hours: 4.2, distance_nm: 1180, avg_landing_fpm: -168, best_landing_fpm: -92},
     flights: [{started: Date.now() / 1000 - 86400, flight_no: 'BRG204', reg: 'F-LAUR', dep: 'LFSD', arr: 'EDDF', block_min: 72, distance_nm: 381, landing_fpm: -142, status: 'termine'}],
-    fleet: [{reg: 'F-DIMI', name: 'Ville de Dijon', type: 'A321neo XLR'}, {reg: 'F-LAUR', name: 'Ville de Mâcon', type: 'A319'}]};
+    fleet: [{reg: 'F-DIMI', name: 'Ville de Dijon', type: 'A321neo XLR', location: 'LFSD'}, {reg: 'F-LAUR', name: 'Ville de Mâcon', type: 'A319', location: 'LFSD'},
+            {reg: 'F-ELOD', name: 'Ville de Luzy', type: 'A330-900neo', location: 'LFSD'}]};
   const ofp = {flight_no: 'BRG204', origin: {icao: 'LFSD', lat: 47.2658, lon: 5.095}, destination: {icao: 'EDDF', lat: 50.0333, lon: 8.5705},
     alternate: {icao: 'EDDL'}, cruise_alt: 38000, distance_nm: 382, aircraft: 'A319', route: 'DCT JOCUZ DCT SUTAL N852 LIMGO UN858 BETEX Z140 AGBUL DCT TUTOV TUTO1C',
     fixes: [{id: 'JOCUZ', lat: 47.6655, lon: 5.4547, alt: 17300}, {id: 'TOC', lat: 49.398, lon: 6.3546, alt: 38000}, {id: 'SUTAL', lat: 49.4667, lon: 6.3917, alt: 38000},
@@ -340,6 +393,8 @@ if (location.search.includes('demo')) setTimeout(() => {
     logout: async () => ({ok: true}), update_profile: async p => ({ok: true, profile: p}), save_settings: async s => ({ok: true, settings: s}),
     load_ofp: async () => { try { const r = await fetch('demo_ofp.json'); if (r.ok) return {ok: true, ofp: await r.json()}; } catch (e) {} return {ok: true, ofp}; },
     open_site: async () => ({ok: true}), open_pdf: async () => ({ok: true}),
+    simbrief_new: async p => { window.lastSimbrief = p; if (!/^[A-Z]{4}$/i.test(p.dest || '')) return {ok: false, error: "Code OACI d'arrivée invalide."}; return {ok: true, since: Date.now() / 1000}; },
+    poll_ofp: async () => { window.polls = (window.polls || 0) + 1; return window.polls < 2 ? {ok: true, ready: false} : {ok: true, ready: true, ofp}; },
     start_flight: async () => { let i = 0;
       onAcars({state: 'vol', msg: 'Vol ouvert', flight_no: 'BRG204', reg: 'F-LAUR', dep: 'LFSD', arr: 'EDDF', sim: 'X-Plane 12', route: ofp});
       timer = setInterval(() => { i++; const t = i / 40;

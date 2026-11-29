@@ -104,6 +104,35 @@ def details(d):
     }
 
 
+# ------------------------------------------------------------------ création d'un plan (« Dispatch Redirect » SimBrief)
+# Lien public documenté par SimBrief : la page de création s'ouvre pré-remplie dans le navigateur du pilote,
+# qui se connecte à son compte et clique « Generate ». Aucune clé d'API n'est nécessaire.
+DISPATCH = 'https://dispatch.simbrief.com/options/custom'
+TYPE_ICAO = {'A321neo XLR': 'A21N', 'A321neo': 'A21N', 'A319': 'A319', 'A340-600': 'A346', 'A330-900neo': 'A339'}
+
+
+def dispatch_url(p):
+    """p : {fltnum, orig, dest, type (type flotte ou OACI), reg, altn, deph, depm, pax, cpt}. Renvoie l'URL SimBrief."""
+    icao = lambda v: str(v or '').strip().upper()
+    orig, dest, altn = icao(p.get('orig')), icao(p.get('dest')), icao(p.get('altn'))
+    for k, v in (('départ', orig), ('arrivée', dest)):
+        if len(v) != 4 or not v.isalpha(): raise ValueError(f"Code OACI de {k} invalide.")
+    if altn and (len(altn) != 4 or not altn.isalpha()): raise ValueError('Code OACI de dégagement invalide.')
+    fltnum = ''.join(c for c in str(p.get('fltnum') or '') if c.isdigit())[:4]
+    if not fltnum: raise ValueError('Numéro de vol manquant (chiffres uniquement, ex. 1020).')
+    typ = TYPE_ICAO.get(p.get('type'), icao(p.get('type')))
+    if not typ: raise ValueError("Choisis l'avion.")
+    q = {'airline': 'BRG', 'fltnum': fltnum, 'callsign': f'BRG{fltnum}', 'type': typ, 'orig': orig, 'dest': dest, 'units': 'KGS'}
+    if p.get('reg'): q['reg'] = icao(p['reg'])
+    if altn: q['altn'] = altn
+    if p.get('deph') not in (None, '') and p.get('depm') not in (None, ''):
+        h, m = int(p['deph']), int(p['depm'])
+        if 0 <= h < 24 and 0 <= m < 60: q.update(deph=str(h), depm=f'{m:02d}')
+    if str(p.get('pax') or '').isdigit(): q['pax'] = str(int(p['pax']))
+    if p.get('cpt'): q['cpt'] = str(p['cpt'])[:40]
+    return f'{DISPATCH}?{urllib.parse.urlencode(q)}'
+
+
 def summary(r):
     o, de, al = r['origin'] or {}, r['destination'] or {}, r['alternate'] or {}
     s = f"{r['flight_no'] or '?'}  {o.get('icao')} -> {de.get('icao')}"
