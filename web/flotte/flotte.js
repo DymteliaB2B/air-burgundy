@@ -12,11 +12,12 @@ const FALLBACK = [
   ['F-NINO', 'Ville de Montceau', 'A321neo XLR', 'PW1130G-JM', 'Classique'],
   ['F-JERO', 'Ville d’Autun', 'A321neo XLR', 'PW1130G-JM', 'Édition Mosaïque'],
   ['F-PINO', 'Ville de Beaune', 'A321neo XLR', 'PW1130G-JM', 'Classique'],
-  ['F-LAUR', 'Ville de Mâcon', 'A319', 'CFM56-5B', 'Vendanges']
+  ['F-LAUR', 'Ville de Mâcon', 'A319', 'CFM56-5B', 'Vendanges'],
+  ['F-ELOD', 'Ville de Luzy', 'A330-900neo', 'Trent 7000', 'Lame']
 ].map(([reg, name, type, engines, livery]) => ({reg, name, type, engines, livery, image: `img/profile-${reg}.webp`}));
 
 /* largeurs réelles des profils (64 px/m) : chaque avion garde sa taille relative */
-const PROFILE_W = {'A340-600': 4917}, PROFILE_STD = 2950, PROFILE_MAX = 4917;
+const PROFILE_W = {'A340-600': 4917, 'A330-900neo': 4192}, PROFILE_STD = 2950, PROFILE_MAX = 4917;
 
 function load() {
   if (!CFG.supabaseUrl) return fetch('/api/fleet').then(r => r.json());

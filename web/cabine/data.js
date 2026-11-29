@@ -36,6 +36,7 @@ window.AB_STORIES = [
   {city: 'Mâcon', t: 'Mâcon, ville de baptême', x: "Le poète Alphonse de Lamartine est né à Mâcon en 1790. Au-dessus de la ville, les vignes du Pouilly-Fuissé grimpent jusqu'au pied de la roche de Solutré."},
   {city: 'Meursault', t: 'Meursault, ville de baptême', x: "Chaque année après les vendanges, la Paulée de Meursault réunit vignerons et amateurs autour d'un grand banquet où chacun apporte ses bouteilles. La tradition a été relancée en 1923."},
   {city: 'Meursault', t: 'Meursault au cinéma', x: "Une partie de « La Grande Vadrouille » (1966) a été tournée en Bourgogne, notamment à Meursault et aux Hospices de Beaune."},
+  {city: 'Luzy', t: 'Luzy, ville de baptême', x: "À la porte sud du Morvan, la mairie de Luzy abrite une suite de tapisseries d'Aubusson du XVIIIe siècle qui raconte l'histoire de la reine Esther. La tour des Barons domine toujours la ville."},
   {city: 'Couches', t: 'Couches, ville de baptême', x: "Dans la côte du Couchois, entre Autun et Chalon, le château de Couches est dit « de Marguerite de Bourgogne » : la tradition y attache le souvenir de la reine, épouse de Louis X."}
 ];
 

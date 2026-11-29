@@ -151,7 +151,7 @@ function renderStats(s) {
 }
 
 // profils rendus à la même échelle (64 px/m) : chaque image garde sa largeur relative, les avions restent à l'échelle
-const PROFILE = {'A340-600': [4917, 1133]}, PROFILE_STD = [2950, 834];
+const PROFILE = {'A340-600': [4917, 1133], 'A330-900neo': [4192, 1102]}, PROFILE_STD = [2950, 834];
 const profileSize = a => PROFILE[a.type] || PROFILE_STD;
 
 function renderFleet(list) {
