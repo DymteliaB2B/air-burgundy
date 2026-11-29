@@ -51,3 +51,8 @@ window.AB_CITY = {
   }
 };
 window.AB_CITY_OF = name => String(name || '').replace(/^Ville d['’e]\s*/i, '').trim();
+
+/* pages dédiées à un avion (lien depuis la flotte) */
+window.AB_PAGES = {
+  'F-JERO': {url: 'https://airburgundyva.online/flotte/f-jero/', label: "F-JERO, l'hommage à un chef étoilé"}
+};

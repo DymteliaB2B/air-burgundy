@@ -67,3 +67,19 @@
   .fl-in,.rv,.rv-plane img{animation:none;opacity:1;transform:none;transition:none}
   .fl-story::before{transform:none;transition:none}
 }
+
+/* lien vers une page dédiée (F-JERO) */
+a.fl-hangar{text-decoration:none}
+a.fl-hangar img{transition:opacity 1s ease,transform 1.6s cubic-bezier(.16,.8,.24,1),filter .3s}
+a.fl-hangar:hover img{filter:brightness(1.06)}
+.fl-id h3 a{text-decoration:none;background:linear-gradient(var(--gold-soft),var(--gold-soft)) 0 100%/0 1px no-repeat;transition:background-size .35s}
+.fl-id h3 a:hover{background-size:100% 1px}
+.fl-page{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 20px;padding:18px 22px;text-decoration:none;
+  background:var(--burg);color:#f5f1ea;border-left:3px solid var(--gold-soft)}
+:root[data-theme="dark"] .fl-page{background:#4a0b1e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fl-page{background:#4a0b1e}}
+.fl-page .k{grid-column:1;font:500 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-soft)}
+.fl-page b{grid-column:1;font:400 26px/1.1 var(--serif)}
+.fl-page .go{grid-column:2;grid-row:1/3;font-size:14px;font-weight:500;color:var(--gold-soft);transition:transform .25s}
+.fl-page:hover .go{transform:translateX(4px)}
+@media (max-width:640px){.fl-page{grid-template-columns:1fr}.fl-page .go{grid-column:1;grid-row:auto;margin-top:6px}.fl-page b{font-size:22px}}

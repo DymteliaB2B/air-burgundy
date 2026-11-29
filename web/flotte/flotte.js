@@ -55,13 +55,14 @@ function render(list) {
 function plane(a, i) {
   const city = window.AB_CITY_OF(a.name), story = window.AB_CITY[city];
   const w = ((PROFILE_W[a.type] || PROFILE_STD) / PROFILE_MAX * 100).toFixed(1);
+  const pg = (window.AB_PAGES || {})[a.reg], href = pg ? pg.url.replace('https://airburgundyva.online/flotte/', '') : null;
   const where = a.live ? `En vol · ${esc(a.live.flight_no || '')}` : a.location_airport ? `${esc(a.location_airport.icao)} · ${esc(a.location_airport.name || '')}` : esc(a.location || '–');
   return `<article class="fl-plane${i % 2 ? ' alt' : ''}" id="${esc(a.reg)}">
-    <div class="fl-hangar rv-plane"><img src="../${esc(a.image || `img/profile-${a.reg}.webp`)}" alt="Profil de ${esc(a.reg)}, ${esc(a.name)}" style="width:${w}%" loading="lazy"></div>
+    <${href ? `a href="${esc(href)}"` : 'div'} class="fl-hangar rv-plane"><img src="../${esc(a.image || `img/profile-${a.reg}.webp`)}" alt="Profil de ${esc(a.reg)}, ${esc(a.name)}" style="width:${w}%" loading="lazy"></${href ? 'a' : 'div'}>
     <div class="wrap fl-body">
       <div class="fl-id">
         <span class="fl-reg rv">${esc(a.reg)}${a.live ? '<i class="fl-live">en vol</i>' : ''}</span>
-        <h3 class="rv" style="--d:1">${esc(a.name)}</h3>
+        <h3 class="rv" style="--d:1">${href ? `<a href="${esc(href)}">${esc(a.name)}</a>` : esc(a.name)}</h3>
         <p class="fl-meta rv" style="--d:2">Airbus ${esc(a.type)} · ${esc(a.engines)} · livrée ${esc(a.livery)}</p>
         <dl class="fl-stats rv" style="--d:3">
           <div><dt>Heures de vol</dt><dd>${nf(a.hours, a.hours % 1 ? 1 : 0)}</dd></div>
@@ -75,6 +76,7 @@ function plane(a, i) {
         <h4>${esc(story.t)}</h4>
         <p>${esc(story.x)}</p>
       </aside>` : ''}
+      ${pg ? `<a class="fl-page rv" style="--d:3" href="${esc(href)}"><span class="k">Page spéciale</span><b>${esc(pg.label)}</b><span class="go">Découvrir →</span></a>` : ''}
     </div>
   </article>`;
 }
