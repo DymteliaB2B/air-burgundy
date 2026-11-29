@@ -52,7 +52,7 @@
 .rv.in{opacity:1;transform:none}
 .rv-plane img{opacity:0;transform:translateX(14%);transition:opacity 1s ease,transform 1.6s cubic-bezier(.16,.8,.24,1)}
 .fl-plane.alt .rv-plane img{transform:translateX(-14%)}
-.rv-plane.in img{opacity:1;transform:none}
+.rv-plane.in img,.fl-plane.alt .rv-plane.in img{opacity:1;transform:none}
 
 @media (max-width:900px){
   .fl-type-head,.fl-body{grid-template-columns:1fr}
