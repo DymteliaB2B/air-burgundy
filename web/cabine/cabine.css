@@ -161,11 +161,44 @@ body:hover .tools,.tools:focus-within{opacity:1}
   .stage[data-scene="info"] .shade,.stage[data-scene="story"] .shade{background:linear-gradient(0deg,rgba(15,8,9,.95) 0%,rgba(15,8,9,.85) 60%,rgba(15,8,9,.35) 100%)}
   .tools{bottom:auto;top:10px;right:10px}
 }
-@media (max-width:520px){
+/* téléphone : les pages texte deviennent de vraies pages pleines (plus de superposition sur la carte),
+   les onglets forment une barre fixe, la barre du bas ne garde que trois valeurs */
+@media (max-width:640px){
+  .bar-top{padding:10px 16px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+  .mark{font-size:12px}
+  .phase{font-size:10px;padding:4px 8px}
   .clocks div:first-child{display:none}
-  .panel h2{font-size:30px}
-  .story .text{font-size:15px;margin-top:14px}
+  .clocks .k{font-size:9.5px}.clocks .v{font-size:15px}
+  .fno{font-size:15px}.route{font-size:21px}
+
+  .scenes-nav{left:0;right:0;top:0;gap:0;flex-wrap:nowrap;justify-content:stretch;background:var(--bg-2);border-bottom:1px solid rgba(201,160,85,.14)}
+  .scenes-nav button{flex:1;background:transparent;padding:11px 4px 12px;font-size:10px;letter-spacing:.08em}
+
+  .chip{left:12px;right:12px;top:52px;max-width:none;padding:10px 14px}
+  .chip .v{font-size:22px}
+  .journey{bottom:10px;left:10px;right:10px;padding:14px 14px 12px}
+  .journey .foot{font-size:11.5px}
+
+  .stage[data-scene="info"] .shade,.stage[data-scene="story"] .shade{background:var(--bg);opacity:1}
+  .panel{top:41px;bottom:0;left:0;width:100%;overflow-y:auto;background:var(--bg);padding:22px 18px 26px;-webkit-overflow-scrolling:touch}
+  .panel h2{font-size:34px}
+  .kicker{margin-bottom:10px;font-size:11px}
+  .info .aircraft{font-size:14px}
+  .crew{width:100%;margin-top:18px}
+  .crew-name{font-size:23px}
+  .grid{gap:16px 18px;margin-top:20px;padding-top:18px}
+  .grid dd{font-size:17px}
   .info .grid div:nth-child(n+7){display:none}
+  .story .text{font-size:16px;margin-top:16px}
+  .story .count{margin-top:18px}
+
+  .bar-data{grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+  .bar-data div:nth-child(3),.bar-data div:nth-child(4),.bar-data div:nth-child(5){display:none}
+  .bar-data div:nth-child(6){border-left:1px solid rgba(201,160,85,.14);border-top:0}
+  .bar-data div{padding:10px 12px 11px}
+  .bar-data .k{font-size:9.5px}
+  .bar-data .v{font-size:17px}
+  .bar-data .s{font-size:10.5px}
 }
 @media (prefers-reduced-motion:reduce){
   .scene,.shade,.track .done,.track .plane{transition:none}
